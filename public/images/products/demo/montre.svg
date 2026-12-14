@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><ellipse cx="200" cy="362" rx="80" ry="11" fill="#0E2233" opacity=".12"/>
+<rect x="150" y="30" width="100" height="110" rx="20" fill="#3A4652"/><rect x="150" y="260" width="100" height="100" rx="20" fill="#3A4652"/>
+<g fill="#2F3A45"><rect x="160" y="40" width="80" height="8" rx="4"/><rect x="160" y="60" width="80" height="8" rx="4"/><rect x="160" y="80" width="80" height="8" rx="4"/><rect x="160" y="100" width="80" height="8" rx="4"/><rect x="160" y="280" width="80" height="8" rx="4"/><rect x="160" y="300" width="80" height="8" rx="4"/><rect x="160" y="320" width="80" height="8" rx="4"/></g>
+<rect x="118" y="110" width="164" height="180" rx="44" fill="#1F252C"/><rect x="130" y="122" width="140" height="156" rx="34" fill="#0B1620"/>
+<rect x="284" y="168" width="10" height="34" rx="5" fill="#5B6672"/>
+<circle cx="200" cy="200" r="50" fill="none" stroke="#1B5778" stroke-width="10"/><path d="M200 150 A50 50 0 0 1 248 214" fill="none" stroke="#3FB4E5" stroke-width="10" stroke-linecap="round"/>
+<text x="200" y="208" text-anchor="middle" font-family="Arial" font-weight="700" font-size="26" fill="#fff">10:24</text></svg>

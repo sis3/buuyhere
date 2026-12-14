@@ -1,0 +1,150 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CartItem;
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
+
+class CartController extends Controller
+{
+    public function __construct()
+    {
+        // Pas de middleware global - on gère manuellement dans chaque méthode
+    }
+
+    public function index()
+    {
+
+        // Vérifier si le client est connecté
+        if (!Auth::guard('customer')->check()) {
+            // Si un admin est connecté, le déconnecter d'abord
+            if (Auth::guard('web')->check()) {
+                Auth::guard('web')->logout();
+            }
+
+            return redirect()->route('customer.login')
+                ->with('error', 'Veuillez vous connecter en tant que client pour voir votre panier.')
+                ->with('redirect_url', route('cart.index'));
+        }
+
+        $customer = Auth::guard('customer')->user();
+        $cartItems = $customer->cartItems()->with('product')->get();
+
+        $subtotal = $cartItems->sum(fn($item) => $item->price * $item->quantity);
+        $shipping = $subtotal > 200 ? 0 : 10;
+        $tax = $subtotal * 0.06;
+        $total = $subtotal + $shipping + $tax;
+
+        return view('client.cart.index', compact('cartItems', 'subtotal', 'shipping', 'tax', 'total'));
+    }
+
+   public function add(Request $request, Product $product)
+{
+
+dd($request->all());
+    // Si le client n'est pas connecté
+    if (!Auth::guard('customer')->check()) {
+        // Déconnecter l’admin si connecté
+        if (Auth::guard('web')->check()) {
+            Auth::guard('web')->logout();
+        }
+
+        // Sauvegarder le produit dans la session pour ajout après login
+        session([
+            'cart.intended' => [
+                'product_id' => $product->id,
+                'quantity'   => $request->quantity ?? 1,
+                'options'    => $request->options ?? null,
+                'redirect'   => url()->previous() // pour revenir à la page produit
+            ]
+        ]);
+
+        // Redirection vers login client
+        return redirect()->route('customer.login')
+                         ->with('error', 'Veuillez vous connecter pour ajouter ce produit au panier.');
+    }
+
+    // Validation de la quantité
+    $request->validate([
+        'quantity' => 'required|integer|min:1|max:' . min($product->quantity ?? 10, 10),
+    ]);
+
+    $customer = Auth::guard('customer')->user();
+
+    $cartItem = $customer->cartItems()->where('product_id', $product->id)->first();
+
+    if ($cartItem) {
+        $cartItem->update([
+            'quantity' => min($cartItem->quantity + $request->quantity, 10),
+            'price'    => $product->price,
+        ]);
+    } else {
+        $customer->cartItems()->create([
+            'product_id' => $product->id,
+            'quantity'   => $request->quantity,
+            'price'      => $product->price,
+            'options'    => $request->options ?? null,
+        ]);
+    }
+
+    if ($request->has('buy_now')) {
+        return redirect()->route('checkout.index');
+    }
+
+    return redirect()->back()->with('success', 'Produit ajouté au panier !');
+}
+
+
+
+
+    public function update(Request $request, CartItem $cartItem)
+    {
+        // Vérifier que l'article appartient au client connecté
+        if ($cartItem->customer_id !== Auth::guard('customer')->id()) {
+            return response()->json(['error' => 'Non autorisé'], 403);
+        }
+
+        $request->validate([
+            'quantity' => 'required|integer|min:1|max:10',
+        ]);
+
+        $cartItem->update(['quantity' => $request->quantity]);
+
+        return response()->json([
+            'success' => true,
+            'total' => number_format($cartItem->price * $cartItem->quantity, 2),
+            'subtotal' => 'RM ' . number_format($this->getSubtotal(), 2),
+        ]);
+    }
+
+    public function destroy(CartItem $cartItem)
+    {
+        // Vérifier que l'article appartient au client connecté
+        if ($cartItem->customer_id !== Auth::guard('customer')->id()) {
+            return redirect()->back()->with('error', 'Non autorisé');
+        }
+
+        $cartItem->delete();
+
+        return redirect()->back()->with('success', 'Produit retiré du panier.');
+    }
+
+    public function clear()
+    {
+        $customer = Auth::guard('customer')->user();
+        $customer->cartItems()->delete();
+
+        return redirect()->back()->with('success', 'Panier vidé.');
+    }
+
+    private function getSubtotal()
+    {
+        $customer = Auth::guard('customer')->user();
+        return $customer->cartItems()
+            ->get()
+            ->sum(fn($item) => $item->price * $item->quantity);
+    }
+}
