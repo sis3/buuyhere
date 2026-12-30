@@ -1,10 +1,11 @@
 @extends('client.home.layouts.app')
 
-@section('title', 'buyhere : gadgets et électronique livrés chez vous')
-@section('meta-description', 'Téléphones, écouteurs, montres connectées, consoles et accessoires. Commandez sur buyhere et payez à la livraison.')
+@section('title', 'buyhere : gadgets en tout genre livrés chez vous')
+@section('meta-description', 'Gadgets en tout genre : maison, cuisine, téléphonie, audio, beauté, auto, jeux et idées cadeaux. Commandez sur buyhere et payez à la livraison.')
 
 @php
-    $rayons = config('shop.product_types', []);
+    $navCategories = $navCategories ?? collect();
+    $homeCategories = $navCategories->sortByDesc('is_featured')->take(8)->values();
     $showcase = $sliderProducts->take(5)->values();
     $picks = $featuredProducts->isNotEmpty() ? $featuredProducts : $recentProducts->take(8);
     $newest = $recentProducts->reject(fn ($p) => $picks->contains('id', $p->id))->take(8);
@@ -30,7 +31,7 @@
     color: #fff; font-size: clamp(2.3rem, 5vw, 4.1rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.02;
     margin: 0 0 1.25rem; max-width: 14ch;
 }
-.bh-hero h1 .bh-cycle { display: block; color: var(--bh-signal); min-height: 1.05em; }
+.bh-hero h1 .bh-cycle { display: block; color: var(--bh-signal); min-height: 1.2em; font-size: .62em; margin-top: .3em; white-space: nowrap; }
 .bh-cycle__word { display: inline-block; animation: bh-word-in .55s var(--bh-ease) both; }
 @keyframes bh-word-in { from { opacity: 0; transform: translateY(.35em); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 .bh-hero__lead { color: #B9C8D4; font-size: 1.125rem; max-width: 44ch; margin-bottom: 2rem; }
@@ -152,9 +153,9 @@
             <div>
                 <h1>
                     Le bon gadget, livré chez vous.
-                    <span class="bh-cycle" aria-hidden="true"><span class="bh-cycle__word" id="bhCycle">Écouteurs</span></span>
+                    <span class="bh-cycle" aria-hidden="true"><span class="bh-cycle__word" id="bhCycle">{{ $navCategories->first()->name ?? 'Idées cadeaux' }}</span></span>
                 </h1>
-                <p class="bh-hero__lead">Téléphones, écouteurs, montres connectées, consoles et accessoires. Vous commandez en quelques clics et vous payez à la réception.</p>
+                <p class="bh-hero__lead">Pour la maison, la cuisine, le téléphone, la voiture ou pour faire plaisir : des gadgets utiles et amusants. Vous commandez en quelques clics et vous payez à la réception.</p>
                 <div class="bh-hero__ctas">
                     <a href="{{ route('chopp.roduit') }}" class="bh-btn bh-btn--light"><i class="fas fa-bag-shopping"></i>Voir la boutique</a>
                     <a href="{{ route('chopp.roduit', ['featured' => 1]) }}" class="bh-btn bh-btn--ghost-light">Nos coups de cœur</a>
@@ -212,14 +213,14 @@
         <div class="bh-section__head">
             <div>
                 <h2 id="rayons-title">Par où commencer ?</h2>
-                <p>Choisissez un rayon, on vous montre ce qu'on a en stock.</p>
+                <p>Choisissez une catégorie, on vous montre ce qu'on a.</p>
             </div>
         </div>
         <div class="bh-rayon-grid">
-            @foreach($rayons as $key => $rayon)
-                <a href="{{ route('chopp.roduit', ['type' => $key]) }}" class="bh-rayon" data-reveal>
-                    <span class="bh-rayon__icon"><i class="fas {{ $rayon['icon'] }}"></i></span>
-                    <span><strong>{{ $rayon['short'] }}</strong><span class="small d-none d-sm-inline">{{ $rayon['label'] }}</span></span>
+            @foreach($homeCategories as $cat)
+                <a href="{{ $cat->url }}" class="bh-rayon" data-reveal>
+                    <span class="bh-rayon__icon"><i class="fas {{ $cat->icon_class }}"></i></span>
+                    <span><strong>{{ $cat->name }}</strong><span class="small d-none d-sm-inline">{{ $cat->children->take(2)->pluck('name')->implode(', ') ?: 'Voir les produits' }}</span></span>
                 </a>
             @endforeach
         </div>
@@ -232,7 +233,7 @@
         <div class="bh-section__head">
             <div>
                 <h2 id="picks-title">{{ $featuredProducts->isNotEmpty() ? 'Nos coups de cœur' : 'En ce moment' }}</h2>
-                <p>Les appareils qu'on recommande le plus souvent à nos clients.</p>
+                <p>Les gadgets que nos clients adorent.</p>
             </div>
             <a href="{{ route('chopp.roduit', $featuredProducts->isNotEmpty() ? ['featured' => 1] : []) }}" class="bh-link">Tout voir <i class="fas fa-arrow-right"></i></a>
         </div>
@@ -256,9 +257,9 @@
     <div class="container">
         <div class="bh-band">
             <div class="bh-band__main" data-reveal>
-                <h2>Vous hésitez entre deux modèles ?</h2>
-                <p>Dites-nous ce que vous cherchez et votre budget. On vous répond sur WhatsApp avec les appareils qui conviennent, sans jargon.</p>
-                <a href="https://wa.me/{{ config('shop.whatsapp') }}?text={{ rawurlencode("Bonjour buyhere, j'ai besoin d'un conseil pour choisir un appareil.") }}" target="_blank" rel="noopener" class="bh-btn bh-btn--light mt-2">
+                <h2>Vous cherchez un gadget précis ?</h2>
+                <p>Dites-nous ce que vous cherchez et votre budget. On vous répond sur WhatsApp avec les produits qui conviennent.</p>
+                <a href="https://wa.me/{{ config('shop.whatsapp') }}?text={{ rawurlencode("Bonjour buyhere, je cherche un gadget, pouvez-vous m'aider ?") }}" target="_blank" rel="noopener" class="bh-btn bh-btn--light mt-2">
                     <i class="fab fa-whatsapp"></i>Demander un conseil
                 </a>
             </div>
@@ -281,7 +282,7 @@
         <div class="bh-section__head">
             <div>
                 <h2 id="new-title">Nouveautés</h2>
-                <p>Les derniers appareils arrivés en stock.</p>
+                <p>Les derniers gadgets arrivés en boutique.</p>
             </div>
             <a href="{{ route('chopp.roduit') }}" class="bh-link">Toute la boutique <i class="fas fa-arrow-right"></i></a>
         </div>
@@ -300,8 +301,8 @@
     <div class="container">
         <div class="bh-section__head">
             <div>
-                <h2 id="blog-title">Guides et nouveautés tech</h2>
-                <p>Comparatifs, astuces et conseils d'entretien.</p>
+                <h2 id="blog-title">Idées et astuces</h2>
+                <p>Idées cadeaux, astuces et nouveautés.</p>
             </div>
             <a href="{{ route('client.articles.index') }}" class="bh-link">Tous les articles <i class="fas fa-arrow-right"></i></a>
         </div>
@@ -335,7 +336,7 @@
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Mot qui change dans le titre
-    var words = @json(collect(config('shop.product_types', []))->pluck('short')->values());
+    var words = @json($navCategories->pluck('name')->values());
     var cycle = document.getElementById('bhCycle');
     if (cycle && words.length && !reduce) {
         var w = 0;

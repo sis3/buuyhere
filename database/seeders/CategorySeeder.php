@@ -2,95 +2,42 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Category;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
+/**
+ * Catégories de départ buyhere (gadgets en tout genre).
+ * Tout se modifie ensuite depuis Admin > Catégories : noms, ordre, icônes, sous-catégories.
+ */
 class CategorySeeder extends Seeder
 {
+    public const TREE = [
+        ['Téléphonie', 'fa-mobile-screen-button', true, ['Smartphones et tablettes', 'Coques et protections', 'Chargeurs et câbles', 'Batteries externes', 'Supports et perches']],
+        ['Audio', 'fa-headphones', true, ['Écouteurs', 'Casques', 'Enceintes']],
+        ['Montres et objets connectés', 'fa-clock', true, ['Montres connectées', 'Bracelets', 'Traceurs GPS']],
+        ['Informatique et gaming', 'fa-gamepad', true, ['Claviers et souris', 'Manettes', 'Stockage et clés USB', 'Accessoires PC']],
+        ['Maison et cuisine', 'fa-house', true, ['Gadgets de cuisine', 'Rangement', 'Lampes et éclairage LED', 'Maison connectée']],
+        ['Beauté et bien-être', 'fa-spa', false, ['Soin et massage', 'Coiffure', 'Miroirs et accessoires']],
+        ['Auto et moto', 'fa-car', false, ['Supports voiture', 'Chargeurs voiture', 'Accessoires intérieur']],
+        ['Sport et plein air', 'fa-person-running', false, ['Gourdes et sport', 'Camping', 'Vélo et trottinette']],
+        ['Jeux, cadeaux et fêtes', 'fa-gift', true, ['Jouets', 'Idées cadeaux', 'Décoration de fête']],
+        ['Bureau et école', 'fa-pen-ruler', false, ['Papeterie', 'Organisation du bureau', 'Sacs et trousses']],
+    ];
+
     public function run(): void
     {
-        $categories = [
-            [
-                'name' => 'Sparkling Water Makers',
-                'slug' => 'sparkling-water-makers',
-                'description' => 'Premium sparkling water makers for home and office use',
-                'position' => 1,
-                'is_featured' => true,
-                'children' => [
-                    [
-                        'name' => 'Sodafill SWIFT',
-                        'slug' => 'swift-series',
-                        'description' => 'Lightweight and portable sparkling water makers',
-                        'position' => 1,
-                    ],
-                    [
-                        'name' => 'Sodafill PINNACLE',
-                        'slug' => 'pinnacle-series',
-                        'description' => 'Premium sparkling water makers with advanced features',
-                        'position' => 2,
-                    ],
-                ],
-            ],
-            [
-                'name' => 'CO₂ Cylinders',
-                'slug' => 'co2-cylinders',
-                'description' => 'Refillable CO₂ cylinders for your sparkling water maker',
-                'position' => 2,
-                'is_featured' => true,
-            ],
-            [
-                'name' => 'Accessories',
-                'slug' => 'accessories',
-                'description' => 'Accessories and spare parts for your sparkling water maker',
-                'position' => 3,
-                'children' => [
-                    [
-                        'name' => 'Bottles',
-                        'slug' => 'bottles',
-                        'description' => 'Reusable carbonating bottles',
-                        'position' => 1,
-                    ],
-                    [
-                        'name' => 'Caps & Lids',
-                        'slug' => 'caps-lids',
-                        'description' => 'Replacement caps and lids',
-                        'position' => 2,
-                    ],
-                    [
-                        'name' => 'Cleaning Kits',
-                        'slug' => 'cleaning-kits',
-                        'description' => 'Cleaning and maintenance kits',
-                        'position' => 3,
-                    ],
-                ],
-            ],
-            [
-                'name' => 'Syrups & Flavors',
-                'slug' => 'syrups-flavors',
-                'description' => 'Natural syrups and flavorings for your sparkling water',
-                'position' => 4,
-                'is_featured' => true,
-            ],
-            [
-                'name' => 'Bundles',
-                'slug' => 'bundles',
-                'description' => 'Special bundles and packages',
-                'position' => 5,
-                'is_featured' => true,
-            ],
-        ];
+        foreach (self::TREE as $position => [$name, $icon, $featured, $children]) {
+            $parent = Category::updateOrCreate(
+                ['slug' => Str::slug($name)],
+                ['name' => $name, 'icon' => $icon, 'position' => $position + 1, 'is_active' => true, 'is_featured' => $featured, 'parent_id' => null]
+            );
 
-        foreach ($categories as $categoryData) {
-            $children = $categoryData['children'] ?? null;
-            unset($categoryData['children']);
-
-            $category = Category::create($categoryData);
-
-            if ($children) {
-                foreach ($children as $childData) {
-                    $childData['parent_id'] = $category->id;
-                    Category::create($childData);
-                }
+            foreach ($children as $i => $childName) {
+                Category::updateOrCreate(
+                    ['slug' => Str::slug($childName)],
+                    ['name' => $childName, 'parent_id' => $parent->id, 'position' => $i + 1, 'is_active' => true]
+                );
             }
         }
     }

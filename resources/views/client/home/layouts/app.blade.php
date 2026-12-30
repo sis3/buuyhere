@@ -1,10 +1,10 @@
 {{-- Gabarit principal du site client buyhere --}}
 @php
-    $rayons = config('shop.product_types', []);
+    $navCategories = $navCategories ?? collect();
+    $currentCategoryId = optional(request()->route('category'))->id;
     $shopName = config('shop.name', 'buyhere');
     $logo = asset('assets/buyhere/logo-buyhere.png');
     $logoLight = asset('assets/buyhere/logo-buyhere-light.png');
-    $currentType = request()->routeIs('chopp.roduit') ? request('type') : null;
 @endphp
 <!DOCTYPE html>
 <html lang="fr">
@@ -15,8 +15,8 @@
     <meta name="theme-color" content="#0E2233">
     <script>document.documentElement.classList.add('js');</script>
 
-    <title>@yield('title', 'buyhere : gadgets et électronique livrés chez vous')</title>
-    <meta name="description" content="@yield('meta-description', 'Téléphones, écouteurs, montres connectées, gaming et accessoires. Commandez en ligne sur buyhere et payez à la livraison.')">
+    <title>@yield('title', 'buyhere : gadgets en tout genre livrés chez vous')</title>
+    <meta name="description" content="@yield('meta-description', 'Gadgets en tout genre : maison, cuisine, téléphonie, audio, beauté, auto, jeux et idées cadeaux. Commandez sur buyhere et payez à la livraison.')">
     @yield('meta')
 
     <meta property="og:type" content="website">
@@ -68,7 +68,7 @@
                 <form action="{{ route('chopp.roduit') }}" method="GET" class="bh-search d-none d-md-block" role="search">
                     <label for="bhSearch" class="visually-hidden">Rechercher un produit</label>
                     <input type="search" id="bhSearch" name="search" value="{{ request('search') }}"
-                           placeholder="Rechercher un téléphone, des écouteurs, une manette…" autocomplete="off">
+                           placeholder="Rechercher un gadget, un accessoire, une idée cadeau…" autocomplete="off">
                     <button type="submit" aria-label="Rechercher"><i class="fas fa-magnifying-glass"></i></button>
                 </form>
 
@@ -123,16 +123,58 @@
             </div>
         </div>
 
-        {{-- Rayons --}}
-        <nav class="bh-rayons d-none d-lg-block" aria-label="Rayons">
-            <div class="container">
-                <ul class="bh-rayons__list">
-                    <li><a href="{{ route('chopp.roduit') }}" class="{{ request()->routeIs('chopp.roduit') && ! $currentType && ! request('featured') ? 'active' : '' }}"><i class="fas fa-grip"></i>Tout voir</a></li>
-                    @foreach($rayons as $key => $rayon)
-                        <li><a href="{{ route('chopp.roduit', ['type' => $key]) }}" class="{{ $currentType === $key ? 'active' : '' }}"><i class="fas {{ $rayon['icon'] }}"></i>{{ $rayon['short'] }}</a></li>
+        {{-- Catégories --}}
+        <nav class="bh-cats d-none d-lg-block" aria-label="Catégories">
+            <div class="container bh-cats__row">
+                <button type="button" class="bh-cats__all" id="bhMegaBtn" aria-expanded="false" aria-controls="bhMega">
+                    <i class="fas fa-bars-staggered"></i>Toutes les catégories<i class="fas fa-chevron-down bh-cats__chev"></i>
+                </button>
+                <ul class="bh-cats__list">
+                    @foreach($navCategories->take(7) as $root)
+                        <li><a href="{{ $root->url }}" class="{{ $currentCategoryId === $root->id ? 'active' : '' }}">{{ $root->name }}</a></li>
                     @endforeach
-                    <li class="is-deal"><a href="{{ route('chopp.roduit', ['featured' => 1]) }}" class="{{ request('featured') ? 'active' : '' }}"><i class="fas fa-bolt"></i>Coups de cœur</a></li>
+                    <li class="is-deal"><a href="{{ route('chopp.roduit', ['promo' => 1]) }}" class="{{ request('promo') ? 'active' : '' }}"><i class="fas fa-bolt"></i>Promos</a></li>
                 </ul>
+            </div>
+
+            {{-- Méga-menu : catégories à gauche, sous-catégories à droite --}}
+            <div class="bh-mega" id="bhMega" hidden>
+                <div class="container">
+                    <div class="bh-mega__panel">
+                        <ul class="bh-mega__roots" role="list">
+                            @foreach($navCategories as $i => $root)
+                                <li>
+                                    <a href="{{ $root->url }}" class="bh-mega__root {{ $i === 0 ? 'is-active' : '' }}" data-mega="{{ $root->id }}">
+                                        <i class="fas {{ $root->icon_class }}"></i><span>{{ $root->name }}</span><i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                            @endforeach
+                            <li><a href="{{ route('chopp.roduit') }}" class="bh-mega__root bh-mega__root--all"><i class="fas fa-grip"></i><span>Toute la boutique</span></a></li>
+                        </ul>
+                        @foreach($navCategories as $i => $root)
+                            <div class="bh-mega__content" data-mega-panel="{{ $root->id }}" @if($i > 0) hidden @endif>
+                                <div class="bh-mega__head">
+                                    <strong>{{ $root->name }}</strong>
+                                    <a href="{{ $root->url }}" class="bh-link">Tout voir <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                                @if($root->children->isNotEmpty())
+                                    <div class="bh-mega__grid">
+                                        @foreach($root->children as $child)
+                                            <div class="bh-mega__group">
+                                                <a href="{{ $child->url }}" class="bh-mega__sub">{{ $child->name }}</a>
+                                                @foreach($child->children->take(6) as $leaf)
+                                                    <a href="{{ $leaf->url }}" class="bh-mega__leaf">{{ $leaf->name }}</a>
+                                                @endforeach
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="text-muted mb-0">Découvrez tous les produits de cette catégorie.</p>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
             </div>
         </nav>
     </header>
@@ -156,12 +198,27 @@
                 </div>
             @endauth
 
-            <h6>Rayons</h6>
-            <nav class="nav flex-column">
-                <a class="nav-link" href="{{ route('chopp.roduit') }}"><i class="fas fa-grip"></i>Tout voir</a>
-                @foreach($rayons as $key => $rayon)
-                    <a class="nav-link {{ $currentType === $key ? 'active' : '' }}" href="{{ route('chopp.roduit', ['type' => $key]) }}"><i class="fas {{ $rayon['icon'] }}"></i>{{ $rayon['label'] }}</a>
+            <h6>Catégories</h6>
+            <nav class="bh-tree" aria-label="Catégories">
+                <a class="nav-link" href="{{ route('chopp.roduit') }}"><i class="fas fa-grip"></i>Toute la boutique</a>
+                @foreach($navCategories as $root)
+                    @if($root->children->isNotEmpty())
+                        <div class="bh-tree__item">
+                            <button class="nav-link bh-tree__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#mcat{{ $root->id }}" aria-expanded="false">
+                                <i class="fas {{ $root->icon_class }}"></i>{{ $root->name }}<i class="fas fa-chevron-down ms-auto bh-tree__chev"></i>
+                            </button>
+                            <div class="collapse" id="mcat{{ $root->id }}">
+                                <a class="bh-tree__sub" href="{{ $root->url }}">Tout {{ $root->name }}</a>
+                                @foreach($root->children as $child)
+                                    <a class="bh-tree__sub" href="{{ $child->url }}">{{ $child->name }}</a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @else
+                        <a class="nav-link" href="{{ $root->url }}"><i class="fas {{ $root->icon_class }}"></i>{{ $root->name }}</a>
+                    @endif
                 @endforeach
+                <a class="nav-link" href="{{ route('chopp.roduit', ['promo' => 1]) }}"><i class="fas fa-bolt"></i>Promos</a>
             </nav>
 
             <h6>Aide</h6>
@@ -224,7 +281,7 @@
             <div class="row g-4">
                 <div class="col-lg-4">
                     <img src="{{ $logoLight }}" alt="buyhere" class="bh-footer__logo">
-                    <p class="mb-0" style="max-width:34ch">Des gadgets et de l'électronique choisis pour durer, au bon prix, livrés chez vous.</p>
+                    <p class="mb-0" style="max-width:34ch">Des gadgets en tout genre, utiles ou amusants, au bon prix et livrés chez vous.</p>
                     <div class="bh-footer__social">
                         <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
                         <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
@@ -233,10 +290,10 @@
                     </div>
                 </div>
                 <div class="col-6 col-lg-3">
-                    <h5>Rayons</h5>
+                    <h5>Catégories</h5>
                     <ul>
-                        @foreach(array_slice($rayons, 0, 6, true) as $key => $rayon)
-                            <li><a href="{{ route('chopp.roduit', ['type' => $key]) }}">{{ $rayon['short'] }}</a></li>
+                        @foreach($navCategories->take(6) as $root)
+                            <li><a href="{{ $root->url }}">{{ $root->name }}</a></li>
                         @endforeach
                     </ul>
                 </div>

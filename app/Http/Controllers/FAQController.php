@@ -68,7 +68,7 @@ class FAQController extends Controller
             'Comment se passe le paiement ?',
             'Dois-je créer un compte pour commander ?',
             'Combien coûte la livraison ?',
-            'Comment savoir si un accessoire est compatible avec mon appareil ?',
+            'Comment être prévenu quand un produit revient en stock ?',
         ];
     }
 
@@ -100,14 +100,15 @@ class FAQController extends Controller
                         'expanded' => false,
                     ],
                     [
-                        'question' => 'Comment savoir si un accessoire est compatible avec mon appareil ?',
+                        'question' => 'Comment savoir si un accessoire est compatible avec mon téléphone ou ma voiture ?',
                         'answer' => 'Regardez l\'onglet « Caractéristiques » de la fiche produit. En cas de doute, envoyez-nous la marque et le modèle exact de votre appareil sur '
                             . '<a href="' . $whatsapp . '" target="_blank" rel="noopener">WhatsApp</a> : on vérifie avant que vous commandiez.',
                         'expanded' => false,
                     ],
                     [
-                        'question' => 'Un produit est marqué « Bientôt ». Puis-je le réserver ?',
-                        'answer' => 'Il n\'est pas encore possible de le commander en ligne. Écrivez-nous sur WhatsApp et on vous prévient dès son arrivée.',
+                        'question' => 'Comment être prévenu quand un produit revient en stock ?',
+                        'answer' => 'Sur la fiche d\'un produit épuisé ou marqué « Bientôt », remplissez le bloc « On vous prévient ? » avec votre email, votre numéro WhatsApp ou les deux. '
+                            . 'Dès qu\'il est disponible, vous recevez un message avec le lien pour le commander. Chaque email contient un lien pour annuler l\'alerte.',
                         'expanded' => false,
                     ],
                 ],
@@ -164,7 +165,7 @@ class FAQController extends Controller
                 'icon' => 'fa-screwdriver-wrench',
                 'questions' => [
                     [
-                        'question' => 'Mon appareil ne fonctionne pas correctement. Que faire ?',
+                        'question' => 'Un produit reçu ne fonctionne pas ou ne convient pas. Que faire ?',
                         'answer' => 'Écrivez-nous sur <a href="' . $whatsapp . '" target="_blank" rel="noopener">WhatsApp</a> avec votre numéro de commande, '
                             . 'une description du problème et, si possible, une photo ou une courte vidéo. On revient vers vous avec une solution.',
                         'expanded' => true,

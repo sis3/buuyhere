@@ -1,7 +1,6 @@
-@extends('adminlte::page')
+@extends('admin.layouts.app')
 
 @section('title', 'Statistiques des ventes')
-@section('plugins.Chartjs', true)
 
 @php
     use App\Support\Money;
@@ -261,6 +260,7 @@
 @stop
 
 @section('js')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
 <script>
 (function () {
     if (typeof Chart === 'undefined') return;
@@ -272,7 +272,7 @@
         data: {
             labels: timeline.map(p => p.label),
             datasets: [
-                { type: 'line', label: 'Commandes', data: timeline.map(p => p.orders), yAxisID: 'orders', borderColor: '#17a2b8', backgroundColor: 'transparent', pointRadius: 2, lineTension: 0.2 },
+                { type: 'line', label: 'Commandes', data: timeline.map(p => p.orders), yAxisID: 'orders', borderColor: '#E8833A', backgroundColor: 'transparent', pointRadius: 2, lineTension: 0.2 },
                 { label: "Chiffre d'affaires", data: timeline.map(p => p.revenue), yAxisID: 'revenue', backgroundColor: 'rgba(27, 87, 120,0.75)' }
             ]
         },
@@ -288,7 +288,7 @@
     });
 
     const statuses = @json($report['by_status']);
-    const colors = { warning: '#ffc107', info: '#17a2b8', primary: '#007bff', success: '#28a745', danger: '#dc3545', secondary: '#6c757d' };
+    const colors = { warning: '#F0A94B', info: '#3FB4E5', primary: '#1B5778', success: '#1F8A5B', danger: '#C0392B', secondary: '#8A929A' };
     new Chart(document.getElementById('chart-status'), {
         type: 'doughnut',
         data: {
@@ -303,7 +303,7 @@
         type: 'bar',
         data: {
             labels: weekdays.map(d => d.label),
-            datasets: [{ label: "Chiffre d'affaires", data: weekdays.map(d => d.amount), backgroundColor: 'rgba(40,167,69,0.7)' }]
+            datasets: [{ label: "Chiffre d'affaires", data: weekdays.map(d => d.amount), backgroundColor: 'rgba(27, 87, 120, 0.75)' }]
         },
         options: {
             legend: { display: false },

@@ -47,21 +47,8 @@ return [
     'phone' => env('SHOP_PHONE', '+225 07 89 46 17 30'),
     'whatsapp' => env('SHOP_WHATSAPP', '2250789461730'),
 
-    /*
-    |--------------------------------------------------------------------------
-    | Rayons de la boutique (colonne `type` des produits)
-    |--------------------------------------------------------------------------
-    | Clé = valeur enregistrée en base, puis libellé et icône Font Awesome.
-    | Utilisé par le menu du site, les filtres et le formulaire produit admin.
-    */
-    'product_types' => [
-        'smartphones'  => ['label' => 'Téléphones et tablettes', 'short' => 'Téléphones', 'icon' => 'fa-mobile-screen-button'],
-        'audio'        => ['label' => 'Audio et écouteurs',      'short' => 'Audio',      'icon' => 'fa-headphones'],
-        'montres'      => ['label' => 'Montres connectées',      'short' => 'Montres',    'icon' => 'fa-clock'],
-        'informatique' => ['label' => 'Ordinateurs et PC',       'short' => 'Informatique', 'icon' => 'fa-laptop'],
-        'gaming'       => ['label' => 'Consoles, manettes et jeux',                  'short' => 'Gaming',     'icon' => 'fa-gamepad'],
-        'photo'        => ['label' => 'Photo et vidéo',          'short' => 'Photo',      'icon' => 'fa-camera'],
-        'maison'       => ['label' => 'Maison connectée',        'short' => 'Maison',     'icon' => 'fa-house-signal'],
-        'accessoires'  => ['label' => 'Câbles, chargeurs et accessoires', 'short' => 'Accessoires', 'icon' => 'fa-plug'],
-    ],
+    // Indicatif du pays ajouté aux numéros locaux pour les liens WhatsApp (225 = Côte d'Ivoire, 223 = Mali)
+    'country_code' => env('SHOP_COUNTRY_CODE', '225'),
+
+    // Les catégories et sous-catégories se gèrent maintenant dans Admin > Catégories.
 ];

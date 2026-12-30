@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class Category extends Model
 {
@@ -18,6 +21,7 @@ class Category extends Model
         'description',
         'parent_id',
         'image',
+        'icon',
         'position',
         'is_active',
         'is_featured',
@@ -32,8 +36,122 @@ class Category extends Model
 
     protected $appends = [
         'image_url',
-        'full_path',
     ];
+
+    public const NAV_CACHE_KEY = 'buyhere.categories.tree';
+
+    protected static function booted(): void
+    {
+        static::saving(function (Category $category) {
+            if (blank($category->slug)) {
+                $category->slug = static::uniqueSlug($category->name, $category->id);
+            }
+        });
+
+        // Le menu du site est mis en cache : on le vide à chaque modification
+        static::saved(fn () => Cache::forget(self::NAV_CACHE_KEY));
+        static::deleted(fn () => Cache::forget(self::NAV_CACHE_KEY));
+    }
+
+    public static function uniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'categorie';
+        $slug = $base;
+        $i = 2;
+        while (static::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = $base . '-' . $i++;
+        }
+
+        return $slug;
+    }
+
+    /**
+     * Toutes les catégories actives rangées en arbre (racines avec leurs enfants),
+     * en une seule requête et mises en cache 10 minutes. Sert au menu du site.
+     */
+    public static function navigationTree(): Collection
+    {
+        return Cache::remember(self::NAV_CACHE_KEY, 600, function () {
+            $all = static::query()->active()
+                ->withCount(['products as products_count' => fn ($q) => $q->where('is_active', true)])
+                ->orderBy('position')->orderBy('name')->get();
+
+            return static::buildTree($all);
+        });
+    }
+
+    /** Range une liste plate de catégories en arbre (relation « children » remplie). */
+    public static function buildTree(Collection $all, $parentId = null): Collection
+    {
+        return $all->where('parent_id', $parentId)->values()->map(function (Category $category) use ($all) {
+            $category->setRelation('children', static::buildTree($all, $category->id));
+
+            return $category;
+        });
+    }
+
+    /**
+     * Liste à plat pour les menus déroulants de l'admin, avec la profondeur :
+     * [['category' => Category, 'depth' => 0], ...]
+     */
+    public static function flatOptions(?int $excludeId = null): Collection
+    {
+        $all = static::orderBy('position')->orderBy('name')->get();
+        $out = collect();
+        $walk = function ($parentId, $depth) use (&$walk, $all, $out, $excludeId) {
+            foreach ($all->where('parent_id', $parentId) as $category) {
+                if ($excludeId && $category->id === $excludeId) {
+                    continue; // une catégorie ne peut pas être rangée dans elle-même
+                }
+                $out->push(['category' => $category, 'depth' => $depth]);
+                $walk($category->id, $depth + 1);
+            }
+        };
+        $walk(null, 0);
+
+        return $out;
+    }
+
+    /** Identifiant de la catégorie et de toutes ses sous-catégories (à tous les niveaux). */
+    public function selfAndDescendantIds(): array
+    {
+        $all = static::query()->get(['id', 'parent_id']);
+        $ids = [$this->id];
+        $queue = [$this->id];
+        while ($queue) {
+            $parent = array_shift($queue);
+            foreach ($all->where('parent_id', $parent) as $child) {
+                $ids[] = $child->id;
+                $queue[] = $child->id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /** Ancêtres, du plus haut au plus proche. */
+    public function ancestors(): Collection
+    {
+        $list = collect();
+        $current = $this->parent;
+        $guard = 0;
+        while ($current && $guard++ < 10) {
+            $list->prepend($current);
+            $current = $current->parent;
+        }
+
+        return $list;
+    }
+
+    public function getUrlAttribute(): string
+    {
+        return route('categories.show', $this->slug);
+    }
+
+    public function getIconClassAttribute(): string
+    {
+        return $this->icon ?: 'fa-tag';
+    }
 
     // Relations
     public function parent(): BelongsTo
@@ -65,7 +183,7 @@ class Category extends Model
     // Accessors
     public function getImageUrlAttribute()
     {
-        return $this->image ? asset('storage/' . $this->image) : asset('images/default-category.jpg');
+        return $this->image ? Product::resolveImageUrl($this->image) : null;
     }
 
     public function getFullPathAttribute()
@@ -86,10 +204,6 @@ class Category extends Model
         return $this->mainProducts()->first();
     }
 
-    public function getProductsCountAttribute(): int
-    {
-        return $this->products()->count();
-    }
 
     // Scopes
     public function scopeActive($query)

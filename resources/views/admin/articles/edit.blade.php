@@ -1,4 +1,4 @@
-@extends('adminlte::page')
+@extends('admin.layouts.app')
 
 @section('title', 'Modifier l\'article')
 
@@ -24,7 +24,7 @@
 
                 <div class="form-group">
                     <label for="content">Contenu *</label>
-                    <textarea name="content" id="content" class="form-control @error('content') is-invalid @enderror"
+                    <textarea name="content" id="content" data-rich-editor class="form-control @error('content') is-invalid @enderror"
                               rows="10" required>{{ old('content', $article->content) }}</textarea>
                     @error('content')
                         <div class="invalid-feedback">{{ $message }}</div>
@@ -72,20 +72,5 @@
 @stop
 
 @section('js')
-<script src="https://cdn.tiny.cloud/1/xmppiyuidkhgjerrbkmvas1qq8497g4v0oqhstb5kjmm9tkf/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
-<script>
-    tinymce.init({
-        selector: '#content',
-        height: 400,
-        menubar: true,
-        plugins: [
-            'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
-            'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
-            'insertdatetime', 'media', 'table', 'help', 'wordcount'
-        ],
-        toolbar: 'undo redo | blocks | bold italic backcolor | ' +
-            'alignleft aligncenter alignright alignjustify | ' +
-            'bullist numlist outdent indent | removeformat | help'
-    });
-</script>
+@include('admin.partials.rich-editor')
 @stop

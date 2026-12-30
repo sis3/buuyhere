@@ -2,27 +2,36 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
-use App\Models\User;
 
+/**
+ * Rôles et premier compte administrateur buyhere.
+ * Email et mot de passe : ADMIN_EMAIL et ADMIN_PASSWORD dans le .env
+ * (par défaut admin@buyhere.local / password : à changer tout de suite en production).
+ * Peut être relancé sans créer de doublon.
+ */
 class RoleSeeder extends Seeder
 {
     public function run()
     {
-        // Créer les rôles
-        $adminRole = Role::create(['name' => 'admin']);
-        $moderatorRole = Role::create(['name' => 'moderator']);
-        $customerRole = Role::create(['name' => 'customer']);
+        $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'moderator', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'customer', 'guard_name' => 'web']);
 
-        // Créer un utilisateur admin par défaut
-        $admin = User::create([
-            'name' => 'Administrateur',
-            'email' => 'kader.sadikou@sodafill-ci.com',
-            'password' => bcrypt('password'),
-        ]);
+        $admin = User::firstOrCreate(
+            ['email' => env('ADMIN_EMAIL', 'admin@buyhere.local')],
+            ['name' => env('ADMIN_NAME', 'Administrateur buyhere'), 'password' => bcrypt(env('ADMIN_PASSWORD', 'password'))]
+        );
 
+        // L'accès à l'admin demande un email vérifié
+        if (! $admin->email_verified_at) {
+            $admin->forceFill(['email_verified_at' => now()])->save();
+        }
 
-        $admin->assignRole($adminRole);
+        if (! $admin->hasRole('admin')) {
+            $admin->assignRole($adminRole);
+        }
     }
 }

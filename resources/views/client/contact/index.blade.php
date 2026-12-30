@@ -23,7 +23,7 @@
 <header class="bh-pagehead">
     <div class="container position-relative" style="z-index:1">
         <h1>Nous contacter</h1>
-        <p>Une question sur un produit, une commande en cours ou un appareil acheté chez nous ? Le plus rapide, c'est WhatsApp.</p>
+        <p>Une question sur un produit, une commande en cours ou un achat fait chez nous ? Le plus rapide, c'est WhatsApp.</p>
     </div>
 </header>
 

@@ -1,4 +1,4 @@
-@extends('adminlte::page')
+@extends('admin.layouts.app')
 
 @section('title', 'Nouvel article')
 
@@ -23,7 +23,7 @@
 
                 <div class="form-group">
                     <label for="content">Contenu *</label>
-                    <textarea name="content" id="content" class="form-control @error('content') is-invalid @enderror"
+                    <textarea name="content" id="content" data-rich-editor class="form-control @error('content') is-invalid @enderror"
                               rows="10" required>{{ old('content') }}</textarea>
                     @error('content')
                         <div class="invalid-feedback">{{ $message }}</div>
@@ -59,3 +59,7 @@
         </div>
     </div>
 @stop
+
+@section('scripts')
+@include('admin.partials.rich-editor')
+@endsection

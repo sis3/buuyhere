@@ -276,7 +276,6 @@ class Product extends Model
         return $query->where(function($q) use ($searchTerm) {
             $q->where('name', 'like', "%{$searchTerm}%")
               ->orWhere('description', 'like', "%{$searchTerm}%")
-              ->orWhere('short_description', 'like', "%{$searchTerm}%")
               ->orWhere('sku', 'like', "%{$searchTerm}%")
               ->orWhere('vendor', 'like', "%{$searchTerm}%");
         });
@@ -291,6 +290,40 @@ class Product extends Model
     public function category()
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /* ---------- buyhere : disponibilité et alertes ---------- */
+
+    /** Produits que l'on peut acheter tout de suite. */
+    public function scopeAvailable($query)
+    {
+        return $query->where('is_active', true)
+            ->where('is_coming_soon', false)
+            ->where('quantity', '>', 0);
+    }
+
+    /** Produits dans une catégorie ou l'une de ses sous-catégories. */
+    public function scopeInCategories($query, array $categoryIds)
+    {
+        return $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categoryIds));
+    }
+
+    public function stockAlerts()
+    {
+        return $this->hasMany(StockAlert::class);
+    }
+
+    public function pendingStockAlerts()
+    {
+        return $this->hasMany(StockAlert::class)->where('status', StockAlert::STATUS_PENDING);
+    }
+
+    /** Catégorie à afficher (principale si définie), sans requête si les catégories sont chargées. */
+    public function getDisplayCategoryAttribute(): ?Category
+    {
+        $categories = $this->relationLoaded('categories') ? $this->categories : $this->categories()->get();
+
+        return $categories->first(fn ($c) => (bool) ($c->pivot->is_main ?? false)) ?? $categories->first();
     }
 
 }

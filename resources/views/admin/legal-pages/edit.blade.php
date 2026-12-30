@@ -1,4 +1,4 @@
-@extends('adminlte::page')
+@extends('admin.layouts.app')
 
 @section('title', 'Modifier : ' . $page->title)
 
@@ -40,7 +40,7 @@
 
                         <div class="form-group mb-0">
                             <label for="content">Contenu *</label>
-                            <textarea name="content" id="content" rows="18"
+                            <textarea name="content" id="content" rows="18" data-rich-editor
                                       class="form-control @error('content') is-invalid @enderror">{{ old('content', $page->content) }}</textarea>
                             @error('content')<div class="text-danger small">{{ $message }}</div>@enderror
                         </div>
@@ -111,22 +111,5 @@
 @stop
 
 @push('js')
-    {{-- Éditeur riche : si le script ne se charge pas (hors ligne), le champ reste un simple champ texte HTML --}}
-    <script src="https://cdn.tiny.cloud/1/{{ config('services.tinymce.key') ?: 'no-api-key' }}/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
-    <script>
-        if (window.tinymce) {
-            tinymce.init({
-                selector: '#content',
-                height: 520,
-                menubar: false,
-                plugins: 'link lists table code autolink',
-                toolbar: 'undo redo | blocks | bold italic underline | bullist numlist | link table | code',
-                language: 'fr_FR',
-                setup: function (editor) {
-                    // garde le textarea à jour pour l'envoi du formulaire
-                    editor.on('change keyup', function () { editor.save(); });
-                }
-            });
-        }
-    </script>
+    @include('admin.partials.rich-editor')
 @endpush

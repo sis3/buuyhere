@@ -176,7 +176,7 @@
                 </h1>
                 <p class="lead text-muted">
                     Découvrez nos boutiques partenaires et points de vente en Côte d'ivoire.
-                    Voyez les appareils en vrai, repartez avec vos accessoires ou demandez conseil sur place.
+                    Voyez les produits en vrai, repartez avec vos achats ou demandez conseil sur place.
                 </p>
             </div>
         </div>
@@ -338,7 +338,7 @@
                             <strong>Services en boutique :</strong>
                             <ul class="mb-0 mt-2 small">
                                 <li>Démonstrations gratuites</li>
-                                <li>Démonstration des appareils</li>
+                                <li>Démonstration des produits</li>
                                 <li>Conseils personnalisés</li>
                                 <li>Service après-vente</li>
                             </ul>

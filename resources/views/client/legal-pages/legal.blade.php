@@ -2,7 +2,7 @@
 
 @section('meta')
     <meta name="description" content="{{ $description ?? 'buyhere : ' . $page->title }}">
-    <meta name="keywords" content="{{ $keywords ?? 'buyhere, gadgets, électronique, conditions' }}">
+    <meta name="keywords" content="{{ $keywords ?? 'buyhere, gadgets, conditions' }}">
 
     <!-- Open Graph -->
     <meta property="og:title" content="{{ $title }}">

@@ -17,6 +17,64 @@
         onScroll();
     }
 
+    /* ---------- Barre des catégories : on n'affiche que ce qui tient en entier ---------- */
+    var catList = document.querySelector('.bh-cats__list');
+    if (catList) {
+        var fitCats = function () {
+            var items = Array.prototype.slice.call(catList.children).filter(function (li) { return !li.classList.contains('is-deal'); });
+            items.forEach(function (li) { li.hidden = false; });
+            for (var i = items.length - 1; i >= 0 && catList.scrollWidth > catList.clientWidth + 1; i--) { items[i].hidden = true; }
+        };
+        fitCats();
+        window.addEventListener('resize', fitCats);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCats);
+    }
+
+    /* ---------- Méga-menu des catégories ---------- */
+    var megaBtn = document.getElementById('bhMegaBtn');
+    var mega = document.getElementById('bhMega');
+    if (megaBtn && mega) {
+        var backdrop = null, closeTimer = null, openedAt = 0;
+        var openMega = function () {
+            clearTimeout(closeTimer);
+            if (!mega.hidden) return;
+            openedAt = Date.now();
+            mega.hidden = false;
+            megaBtn.setAttribute('aria-expanded', 'true');
+            backdrop = document.createElement('div');
+            backdrop.className = 'bh-mega-backdrop';
+            backdrop.addEventListener('click', closeMega);
+            document.body.appendChild(backdrop);
+        };
+        var closeMega = function () {
+            mega.hidden = true;
+            megaBtn.setAttribute('aria-expanded', 'false');
+            if (backdrop) { backdrop.remove(); backdrop = null; }
+        };
+        megaBtn.addEventListener('click', function () {
+            if (mega.hidden) { openMega(); return; }
+            // ouvert par le survol juste avant le clic : on le laisse ouvert
+            if (Date.now() - openedAt > 500) closeMega();
+        });
+        var fine = window.matchMedia('(hover: hover)').matches;
+        if (fine) {
+            megaBtn.addEventListener('mouseenter', openMega);
+            [megaBtn, mega].forEach(function (el) {
+                el.addEventListener('mouseleave', function () { closeTimer = setTimeout(closeMega, 250); });
+                el.addEventListener('mouseenter', function () { clearTimeout(closeTimer); });
+            });
+        }
+        var showPanel = function (id) {
+            mega.querySelectorAll('[data-mega]').forEach(function (a) { a.classList.toggle('is-active', a.dataset.mega === id); });
+            mega.querySelectorAll('[data-mega-panel]').forEach(function (p) { p.hidden = p.dataset.megaPanel !== id; });
+        };
+        mega.querySelectorAll('[data-mega]').forEach(function (a) {
+            a.addEventListener('mouseenter', function () { showPanel(a.dataset.mega); });
+            a.addEventListener('focus', function () { showPanel(a.dataset.mega); });
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mega.hidden) { closeMega(); megaBtn.focus(); } });
+    }
+
     /* ---------- Apparition au défilement ---------- */
     var revealables = document.querySelectorAll('[data-reveal]');
     if ('IntersectionObserver' in window && !reduceMotion) {

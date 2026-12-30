@@ -1,7 +1,7 @@
 @extends('client.home.layouts.app')
 
 @section('title', 'À propos | buyhere')
-@section('meta-description', 'buyhere vend des gadgets et de l\'électronique en ligne : téléphones, audio, montres connectées, gaming et accessoires, avec paiement à la livraison.')
+@section('meta-description', 'buyhere vend des gadgets en tout genre en ligne : maison, cuisine, téléphonie, audio, beauté, auto, jeux et idées cadeaux, avec paiement à la livraison.')
 
 @section('styles')
 <style>
@@ -27,7 +27,7 @@
 <header class="bh-pagehead">
     <div class="container position-relative" style="z-index:1">
         <h1>À propos de buyhere</h1>
-        <p>Une boutique en ligne pour l'électronique du quotidien, pensée pour commander simplement et payer en toute confiance.</p>
+        <p>Une boutique en ligne de gadgets en tout genre, pensée pour commander simplement et payer en toute confiance.</p>
     </div>
 </header>
 
@@ -35,8 +35,8 @@
     <div class="container">
         <div class="bh-about">
             <div data-reveal>
-                <h2>Acheter son matériel tech sans prendre de risque</h2>
-                <p>Chez buyhere, on sélectionne des téléphones, des écouteurs, des montres connectées, du matériel gaming et tous les accessoires qui vont avec. Chaque fiche produit indique le prix, le stock disponible et les caractéristiques utiles, sans jargon.</p>
+                <h2>Des gadgets utiles et amusants, sans prendre de risque</h2>
+                <p>Chez buyhere, on sélectionne des gadgets pour la maison, la cuisine, le téléphone, la voiture, le sport, la beauté, et des idées cadeaux pour toutes les occasions. Chaque fiche produit indique le prix, le stock disponible et les caractéristiques utiles.</p>
                 <p>Vous commandez en ligne, avec ou sans compte. On vous appelle pour confirmer, puis on vous livre. Vous ne payez qu'à la réception.</p>
                 <a href="{{ route('chopp.roduit') }}" class="bh-btn bh-btn--primary mt-2"><i class="fas fa-bag-shopping"></i>Voir la boutique</a>
             </div>
@@ -61,9 +61,9 @@
                 <p>Compatibilité, modèle, budget : posez vos questions sur WhatsApp, on vous répond.</p>
             </div>
             <div class="bh-promise" data-reveal>
-                <i class="fas fa-file-invoice"></i>
-                <h3>Une facture pour chaque commande</h3>
-                <p>Téléchargeable en PDF depuis la confirmation de commande ou votre espace client.</p>
+                <i class="fas fa-bell"></i>
+                <h3>Prévenu dès le retour en stock</h3>
+                <p>Un produit épuisé ou pas encore arrivé ? Laissez votre email ou votre WhatsApp, on vous envoie le lien dès qu'il est là.</p>
             </div>
         </div>
     </div>

@@ -1,7 +1,7 @@
 @extends('client.home.layouts.app')
 
 @section('title', 'Blog | buyhere')
-@section('meta-description', 'Guides d\'achat, comparatifs et conseils pour bien choisir et entretenir vos appareils électroniques.')
+@section('meta-description', 'Idées cadeaux, astuces et conseils pour bien choisir vos gadgets.')
 
 @section('styles')
 <style>

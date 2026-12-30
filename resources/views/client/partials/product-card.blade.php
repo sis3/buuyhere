@@ -1,7 +1,6 @@
 {{-- Carte produit buyhere. Variables : $product (App\Models\Product) --}}
 @php
-    $rayons = config('shop.product_types', []);
-    $rayon = $product->type && isset($rayons[$product->type]) ? $rayons[$product->type] : null;
+    $cardCategory = $product->display_category;
 @endphp
 <article class="bh-card" data-reveal data-fly-from>
     <a href="{{ route('products.show', $product->slug) }}" class="bh-card__media" tabindex="-1" aria-hidden="true">
@@ -22,8 +21,8 @@
         <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy">
     </a>
     <div class="bh-card__body">
-        @if($product->vendor || $rayon)
-            <span class="bh-card__brand">{{ $product->vendor ?: $rayon['short'] }}</span>
+        @if($product->vendor || $cardCategory)
+            <span class="bh-card__brand">{{ $product->vendor ?: $cardCategory->name }}</span>
         @endif
         <a href="{{ route('products.show', $product->slug) }}" class="bh-card__title">{{ $product->name }}</a>
         <div class="bh-card__foot">
@@ -42,7 +41,9 @@
                     </button>
                 </form>
             @else
-                <button type="button" class="bh-add" disabled aria-label="Indisponible"><i class="fas fa-ban"></i></button>
+                <a href="{{ route('products.show', $product->slug) }}#alerte" class="bh-add bh-add--notify" aria-label="Être prévenu quand {{ $product->name }} sera disponible" title="Me prévenir quand il arrive">
+                    <i class="fas fa-bell"></i>
+                </a>
             @endif
         </div>
     </div>

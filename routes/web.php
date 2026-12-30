@@ -26,9 +26,14 @@ use App\Http\Controllers\Client\ArticleController as ClientArticleController;
 Route::get("/", [HomeController::class, "index"])->name("home");
 Route::get("/about", [HomeController::class, "about"])->name("about");
 Route::get("/contact", [HomeController::class, "contact"])->name("contact");
-Route::get("/shop/produit", [HomeController::class, "chopProduit"])->name(
-    "chopp.roduit",
-);
+Route::get("/shop/produit", [\App\Http\Controllers\CatalogController::class, "index"])->name("chopp.roduit");
+// Catégories et sous-catégories (buyhere)
+Route::get("/categorie/{category:slug}", [\App\Http\Controllers\CatalogController::class, "category"])->name("categories.show");
+// Alertes « prévenez-moi quand c'est disponible »
+Route::post("/produit/{product:slug}/alerte", [\App\Http\Controllers\StockAlertController::class, "store"])
+    ->middleware("throttle:8,1")
+    ->name("stock-alerts.store");
+Route::get("/alerte/{token}/annuler", [\App\Http\Controllers\StockAlertController::class, "cancel"])->name("stock-alerts.cancel");
 // Boutiques
 Route::prefix("boutiques")->group(function () {
     Route::get("/", [ClientShopController::class, "index"])->name(
@@ -256,15 +261,23 @@ Auth::routes(["register" => false]);
 
 // Routes admin protégées
 Route::middleware(["auth:web", "verified"])->group(function () {
-    Route::get("/dashboard", function () {
-        return view("dashboard");
-    })->name("dashboard");
+    Route::get("/dashboard", \App\Http\Controllers\Admin\DashboardController::class)->name("dashboard");
 
     Route::middleware(["role:admin"])
         ->prefix("admin")
         ->name("admin.")
         ->group(function () {
             Route::resource("users", UserController::class);
+            // Catégories et sous-catégories
+            Route::resource("categories", \App\Http\Controllers\Admin\CategoryController::class)->except(["show"]);
+            Route::post("categories/{category}/move", [\App\Http\Controllers\Admin\CategoryController::class, "move"])->name("categories.move");
+            Route::post("categories/{category}/toggle", [\App\Http\Controllers\Admin\CategoryController::class, "toggle"])->name("categories.toggle");
+            // Alertes de disponibilité
+            Route::get("alertes", [\App\Http\Controllers\Admin\StockAlertController::class, "index"])->name("stock-alerts.index");
+            Route::post("alertes/{alert}/whatsapp", [\App\Http\Controllers\Admin\StockAlertController::class, "whatsapp"])->name("stock-alerts.whatsapp");
+            Route::post("alertes/{alert}/email", [\App\Http\Controllers\Admin\StockAlertController::class, "email"])->name("stock-alerts.email");
+            Route::delete("alertes/{alert}", [\App\Http\Controllers\Admin\StockAlertController::class, "destroy"])->name("stock-alerts.destroy");
+            Route::post("alertes/produit/{product}/prevenir", [\App\Http\Controllers\Admin\StockAlertController::class, "notifyProduct"])->name("stock-alerts.notify-product");
             Route::resource("articles", ArticleController::class);
             Route::resource("products", ProductController::class);
             Route::resource("customers", \App\Http\Controllers\Admin\CustomerController::class)->only(["index", "show", "destroy"]);

@@ -1,4 +1,4 @@
-@extends('adminlte::page')
+@extends('admin.layouts.app')
 
 @section('title', 'Historique - ' . $page->title)
 
@@ -137,34 +137,13 @@
 @push('js')
 <script>
     function confirmRestore(version) {
-        Swal.fire({
-            title: 'Restaurer cette version ?',
-            text: `Êtes-vous sûr de vouloir restaurer la version ${version} ? La version actuelle (v{{ $page->version }}) sera sauvegardée dans l'historique.`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#28a745',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: 'Oui, restaurer',
-            cancelButtonText: 'Annuler'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                let form = $('#restoreForm');
-                form.attr('action', '{{ route("admin.legal-pages.restore", [$page->type, ":version"]) }}'.replace(':version', version));
-                form.submit();
-            }
-        });
+        if (!window.confirm('Restaurer la version ' + version + ' ? La version actuelle (v{{ $page->version }}) sera gardée dans l\'historique.')) return;
+        var form = document.getElementById('restoreForm');
+        form.action = '{{ route("admin.legal-pages.restore", [$page->type, ":version"]) }}'.replace(':version', version);
+        form.submit();
     }
 
     function previewVersion(version) {
-        // Implémenter l'aperçu d'une version spécifique
-        Swal.fire({
-            title: 'Version ' + version,
-            html: 'Chargement de l\'aperçu...',
-            showConfirmButton: false,
-            allowOutsideClick: false
-        });
-
-        // Rediriger vers une page d'aperçu avec le paramètre version
         window.open('{{ route("admin.legal-pages.preview", $page->type) }}?version=' + version, '_blank');
     }
 </script>
